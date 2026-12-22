@@ -43,13 +43,13 @@ $('#toggle').onclick=()=>{paused=!film.paused;sync()};
 const versions=all('[data-film]');
 function screenFilm(name){
  const tower=name==='watertoren';
- const ext=big.canPlayType('video/mp4; codecs="avc1.64001f"')?'mp4':'webm';
- cinema.classList.toggle('tower',tower);
+ // 4K op grotere schermen die AV1 aankunnen, anders de gewone versie.
+ const scherp=innerWidth>730&&big.canPlayType('video/mp4; codecs="av01.0.12M.10, mp4a.40.2"');
  versions.forEach(button=>button.setAttribute('aria-pressed',String(name===button.dataset.film)));
  big.setAttribute('aria-label',tower?'Twee sporters abseilen van de Watertoren':'De Watertoren, groepstraining op SPORTterras en zwemmen bij sHARINGtheSWIMming in Vlaardingen. Muziek zonder gesproken tekst.');
- big.poster=tower?'watertoren.webp':'film.webp';
+ big.poster=tower?'toren.webp':'film.webp';
  big.loop=tower;
- const file=name+'.'+ext;
+ const file=name+(scherp?'-4k':'')+'.mp4';
  if(big.getAttribute('src')!==file)big.src=file;
  else big.currentTime=0;
  big.play().catch(()=>{ /* De afspeelknop blijft beschikbaar. */ });

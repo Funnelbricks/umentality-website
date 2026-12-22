@@ -6,8 +6,10 @@ cv.setNumThreads(2)
 lime=(10,255,186)
 mode=sys.argv[1]
 test='proof' in sys.argv
+uhd='4k' in sys.argv          # 2160 beeldlijnen in plaats van 1440 (hero) of 1080 (film)
 hero=mode=='hero'
-W,H=(1920,1440) if hero else (1920,1080)
+W,H=((2880,2160) if uhd else (1920,1440)) if hero else ((3840,2160) if uhd else (1920,1080))
+SC=W/1280 if not hero else W/1920*1.5   # schaal van titels en verschuivingen
 clips=[]
 def shot(end,source,time,x=.5,y=.5,scale=1,speed=1,push=.04):
  clips.append((round(end*24),source,time,x,y,scale,speed,push))
@@ -47,8 +49,8 @@ else:
  shot(28,'T',15.71,.587,.415,.98,1,.035)
  shot(30,'B',0)
 root='design/film/'
-v={'V':glob.glob('/tmp/real/vs*mp4')[0],'S':glob.glob('/tmp/real/sport*mp4')[0],'T':'/tmp/tower-hq.mp4'}
-caps={k:cv.VideoCapture(p,cv.CAP_FFMPEG,[cv.CAP_PROP_N_THREADS,3]) for k,p in v.items()}
+v={'V':glob.glob('/tmp/real/vs*mp4'),'S':glob.glob('/tmp/real/sport*mp4'),'T':['/tmp/toren-4k.mkv']}
+caps={k:cv.VideoCapture(p[0],cv.CAP_FFMPEG,[cv.CAP_PROP_N_THREADS,3]) for k,p in v.items() if p}
 Y,X=np.mgrid[0:H,0:W].astype('f')
 X/=W;Y/=H
 tilt=X+.148*Y
@@ -64,12 +66,13 @@ masks={}
 def stamp(txt,size,color,x,y,align='left',face='anton'):
  key=(txt,size,color,x,y,align,face)
  if key in masks:return masks[key]
- size,x,y=round(size*1.5),round(x*1.5),round(y*1.5)
+ size,x,y=round(size*SC),round(x*SC),round(y*SC)
  f=ImageFont.truetype('/tmp/'+face+'.ttf',size)
  box=f.getbbox(txt)
  w,h=box[2]-box[0],box[3]-box[1]
- img=Image.new('L',(w+24,h+10))
- ImageDraw.Draw(img).text((8-box[0],4-box[1]),txt,font=f,fill=255)
+ k=SC/1.5
+ img=Image.new('L',(w+round(24*k),h+round(10*k)))
+ ImageDraw.Draw(img).text((8*k-box[0],4*k-box[1]),txt,font=f,fill=255)
  skew=-.123 if face=='anton' else 0
  a=cv.warpAffine(np.array(img),np.float32([[1,skew,(-skew*h)+x-(w/2 if align=='center' else 0)],[0,1,y]]),(W,H))
  masks[key]=(a,color);return masks[key]
@@ -96,22 +99,22 @@ def wipe(img,n,start,d=11):
  for a,size,clr in [(0,.154,lime),(-.193,.032,(15,18,18)),(-.211,.011,lime),(.181,.012,lime)]:
   cut=np.abs(tilt-(p+a))<size*.5
   img[cut]=clr
-def textfx(im,n):
+def textfx(im,n,donker=True):
  t=n/24
  for start,end,top,bottom,x,y,sz in [(0.23,2.4,'WATERTOREN','VLAARDINGEN',65,440,83),(4,5.46,'FYSIEK','STERK.',782,266,131),(12,13.43,'MENTAAL','FIT.',720,260,116),(24,25.9,'','SAMEN.',390,56,138)]:
   if start<=t<end:
    dark=np.clip(1.1-np.abs(X-(.03 if x<300 else .94)) *1.8,0,1) if top else np.clip(1.1-Y*2.15,0,1)
    shade=cv.convertScaleAbs(255*(1.-.72*dark))
-   im=cv.multiply(im,cv.merge([shade]*3),scale=1/255)
+   if donker:im=cv.multiply(im,cv.merge([shade]*3),scale=1/255)
    for i,txt in enumerate([top,bottom] if top else [bottom]):
     dt=t-start-i*.083
     if not txt or dt<0:continue
-    shift=-int(231*max(0,1-dt/.22)**3)
+    shift=-int(231*SC/1.5*max(0,1-dt/.22)**3)
     vis=min(1.,dt*13,(end-t)*12)
     put(im,stamp(txt,sz,(249,249,244) if txt==top else lime,x,y+int(sz*1.065)*i),shift,vis)
  if t>=28:
   base=stamp('UMENTALITY',141,(255,255,250),605,233,'center')
-  put(im,base,-int(92*max(0,1-(t-28)*6)**3),min(1,(30-t)*4))
+  put(im,base,-int(92*SC/1.5*max(0,1-(t-28)*6)**3),min(1,(30-t)*4))
   put(im,stamp('FYSIEK STERK.   MENTAAL FIT.',35,lime,632,432,'center','font7'),0,max(0,min((t-28.16)*6,1,(30-t)*4)))
   put(im,stamp('SPORTterras    /    sHARINGtheSWIMming',22,(177,177,177),632,609,'center','font4'),0,max(0,min((t-28.23)*6,1,(30-t)*4)))
  return im
