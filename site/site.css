@@ -145,7 +145,7 @@ form label{font-size:.93rem;display:block;margin-top:12px}
 form input,textarea,select{font-size:1rem;display:block;width:100%;padding:11px 14px;border:1px solid #ffffff3b;background:var(--deep);border-radius:3px;margin-top:5px;max-width:100%}
 textarea{resize:vertical;min-height:94px}
 select{appearance:none;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath d='M1 1L8 8L15 1' fill='none' stroke='white'/%3E%3C/svg%3E") right 15px center /14px no-repeat;padding-right:42px}
-form a{color:var(--accent)}form p,output{font-size:.9rem}output:not(:empty){display:block;color:var(--accent);margin-top:15px}
+form a{color:var(--accent)}form p,output{font-size:.9rem}output:not(:empty){display:block;color:var(--accent);margin-top:15px;scroll-margin-bottom:24px}
 @media(max-width:1050px){
  :root{--gutter:5vw}
  nav{gap:20px}nav a{font-size:.91rem}

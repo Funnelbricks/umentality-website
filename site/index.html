@@ -141,8 +141,10 @@
  <div class="eyebrow label">Umentality</div><h2 id="request-title">Neem contact op</h2>
  <form><label>Onderwerp<select name="onderwerp"><option>Vraag aan Umentality</option><option>Proeftraining Bootcamp</option><option>Proeftraining MindFitness</option><option>Proeftraining Flow Yoga</option><option>Proeftraining Krav Maga</option><option>Kennismaking coaching</option><option>Kennismaking met Wout</option></select></label>
  <label>Je naam<input name="naam" required maxlength="80" autocomplete="name" placeholder="Voor- en achternaam"></label>
+ <label>E-mailadres<input type="email" name="email" required maxlength="120" autocomplete="email" placeholder="naam@voorbeeld.nl"></label>
  <label>Telefoonnummer (optioneel)<input type="tel" autocomplete="tel" name="telefoon" maxlength="24"></label><label>Bericht<textarea required name="bericht" maxlength="800" rows="4"></textarea></label>
- <p>Je verstuurt het bericht zelf via je mailapp naar <a href="mailto:info@umentality.nl">info@umentality.nl</a>.</p>
- <div class="actions"><button class="btn">Open mailapp</button><button type="button" class="underline" id="copy">Kopieer bericht</button></div><output role="status"></output>
+ <label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>
+ <p>We gebruiken je gegevens alleen om te reageren. Liever mailen? <a href="mailto:info@umentality.nl">info@umentality.nl</a></p>
+ <div class="actions"><button class="btn">Verstuur bericht</button></div><output role="status"></output>
  </form></div></dialog>
 </body></html>

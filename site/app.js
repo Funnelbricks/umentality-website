@@ -140,12 +140,21 @@ subject.onchange=change;
 $('#trial').onclick=()=>openForm('Proeftraining '+($('#options details[open] summary')||$('#options summary')).textContent);
 all('[data-contact]').forEach(b=>b.onclick=()=>openForm(b.dataset.contact));
 function message(){return msg.value.trim()+'\n\nGroet,\n'+user.value.trim()+(fields.telefoon.value.trim()?'\n'+fields.telefoon.value.trim():'')}
-form.onsubmit=e=>{
+const send=form.querySelector('.btn');
+form.onsubmit=async e=>{
  e.preventDefault();
- location.href='mailto:info@umentality.nl?subject='+encodeURIComponent(subject.value)+'&body='+encodeURIComponent(message());
- $('output').textContent='Opent je mailapp niet? Kopieer het bericht en mail het naar info@umentality.nl.';
-};
-$('#copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(subject.value+'\n\n'+message());$('output').textContent='Bericht gekopieerd.'}
- catch{msg.select();$('output').textContent='Kopieer de geselecteerde tekst en mail die naar info@umentality.nl.'}
+ if(send.disabled)return;
+ const out=$('output');
+ send.disabled=true;send.textContent='Bezig met versturen';out.textContent='';
+ try{
+  const reply=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(25000)});
+  const result=await reply.json();
+  if(!reply.ok||!result.ok)throw Error('send');
+  form.reset();preset='';out.textContent='Bedankt, je bericht is verstuurd. We nemen contact met je op.';
+ }catch{
+  const link=document.createElement('a');
+  link.href='mailto:info@umentality.nl?subject='+encodeURIComponent(subject.value)+'&body='+encodeURIComponent(message());
+  link.textContent='Open het bericht in je mailapp';
+  out.replaceChildren('Versturen is niet gelukt. Je tekst staat er nog. ',link,' of mail naar info@umentality.nl.');
+ }finally{send.disabled=false;send.textContent='Verstuur bericht';out.scrollIntoView({block:'end'})}
 };
