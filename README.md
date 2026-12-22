@@ -31,8 +31,8 @@ Zonder deze gegevens, of op een host zonder Vercel-functies, biedt het formulier
 ## Projectstructuur
 
 - `site/` bevat de website, foto's, lettertypen en kleinere videobestanden. Pas hier de website aan.
-- `video-parts/` bevat vier grotere video's in genummerde delen. De build voegt die zonder hercompressie samen en controleert elk bestand aan de hand van de SHA-256-controlesom in `videos.json`.
+- `video-parts/` bevat de twee grotere video's in genummerde delen. De build voegt die zonder hercompressie samen en controleert elk bestand aan de hand van de SHA-256-controlesom in `videos.json`.
 - `dist/` bevat na de build de complete website met alle video's in MP4 en WebM. Deze map wordt lokaal gegenereerd.
-- `design/` bevat het torenmodel, de bewegingscode van de abseilers, de muziek en de [montage-instructies](design/film/README.md).
+- `design/` bevat het [torenmodel](design/toren/model.py), de bewegingscode van de abseilers, de muziek en de [montage-instructies](design/film/README.md).
 
 De hero en de afzonderlijke 3D-animatie duren elk 18 seconden. De montage met sportbeelden en muziek duurt 30 seconden.

@@ -66,7 +66,7 @@ def motion(t,left):
   route=[(.94,.56,0),(.66,.49,0),(1.43,2.38,.49),(.75,.53,0),(.68,.57,0),(1.6,2.88,.69),(.78,.47,0),(.82,.59,0),(1.43,2.53,.54),(.61,.49,0),(1.56,2.91,.73),(.73,.58,0),(1.5,2.69,.55),(1.46,2.55,.61),(1.5,2.7,.64)]
  else:
   route=[(.83,.53,0),(1.67,2.98,.65),(.83,.56,0),(.68,.54,0),(1.43,2.6,.59),(.72,.49,0),(1.59,2.83,.48),(.82,.61,0),(.7,.57,0),(1.56,2.82,.64),(.73,.56,0),(1.54,2.78,.65),(.63,.5,0),(1.55,2.76,.66),(1.44,2.62,.54)]
- z=38.69
+ z=36.75
  for j,(dur,drop,h) in enumerate(route):
   if t<=dur:break
   t-=dur;z-=drop
@@ -91,20 +91,20 @@ def athlete(a,time):
  m=Mesh();ln=m.line;oval=m.oval;tube=m.tube
 
  alt,p,j,push,flex,drop,h=motion((.81*sec+.19*max(0.,sec-7.)*1.82) if sec<15 else 0,left)
- if sec>=15:alt=38.69-.04*(1-approach)
+ if sec>=15:alt=36.75-.04*(1-approach)
  active=sec<15 or sec>16.5
  wave=sin(sec*3.48+.65)
  drift=.09*sin(sec*1.72)+.036*sin(sec*3.1)
  if sec>15:drift=.0
- wall=7.65-.15*ease((24.4-alt)/2)
+ wall=7.65-.15*ease((22.6-alt)/2)
  # Allow for the ledges below the windows.
- lip=.145*ease((1.1-abs(alt-24.65))/.72)+.225*ease((1.-abs(alt-22.58))/.71)
+ lip=.145*ease((1.1-abs(alt-24.6))/.72)+.225*ease((1.-abs(alt-22.8))/.71)
  gap=.906+push-.089*flex+.012*wave
  radius=wall+gap+lip
 
  origin=radius*out+Z*alt+near*drift
- anchor=np.array([8.35-radius,-drift,40.18-alt])
- actual=(8.35*np.array([sin(anchorA),-cos(anchorA),0])+40.18*Z-origin)@basis.T
+ anchor=np.array([8.35-radius,-drift,37.85-alt])
+ actual=(8.35*np.array([sin(anchorA),-cos(anchorA),0])+37.85*Z-origin)@basis.T
  if not active:
   for i in range(2):
    line=(origin+actual@basis)+i*.046*near
@@ -216,7 +216,7 @@ def athlete(a,time):
    for k in range(1,13):
     f=k/12
     angle=(1-f)*(anchorA-a)
-    q=np.array([cos(angle)*(8.35*(1-f)+radius*f)-radius,(-1 if not left else 1)*sin(angle)*8.35,(1-f)*(40.18-alt)])+belay*f+offset
+    q=np.array([cos(angle)*(8.35*(1-f)+radius*f)-radius,(-1 if not left else 1)*sin(angle)*8.35,(1-f)*(37.85-alt)])+belay*f+offset
     ln(last,q,.012,mat);last=q
   else:ln(actual+offset,belay+offset,.012,mat)
   prev=belay+offset
